@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shop Promo Kit</title>
+<meta name="claude:search" content="A promotion maker for small shops and home sellers. Type in a product, price and end date to get a poster image, ready-to-edit captions in English or Malay, a WhatsApp order link and the profit on each sale. Red and yellow shop-sign look with a live poster. Also a flyer maker or caption generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#211012);--ink:light-dark(#2a0d11,#fff4ee);--soft:light-dark(#6d4a4e,#d9b9b5);--field:light-dark(#fff,#331a1d);--line:light-dark(#a98386,#8a6063);--red:#c81e36;--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Figtree,sans-serif;font-weight:800;line-height:1.05;margin:0}h2{font-size:34px}h3{font-size:21px}p{margin:0;max-width:66ch}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}.band>*{max-width:1180px;margin-inline:auto}
+label{display:grid;gap:4px;font-size:14px;font-weight:600;align-content:start}label small{font-weight:400;font-size:13px;color:var(--soft)}
+input,select,textarea,button{font:inherit;font-weight:400;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:9px 12px;width:100%}
+button{width:auto;font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:default}.main{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid light-dark(#2a0d11,#ffd23f);outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{background:var(--red);color:#fff;padding-block:22px}#top h1{font-size:clamp(32px,5vw,46px)}
+#make>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(24px,4vw,56px);align-items:start}
+#form{display:grid;grid-template-columns:1fr 1fr;gap:14px}#form .wide{grid-column:1/-1}
+#poster{display:block;width:100%;max-height:78vh;object-fit:contain;border-radius:4px}
+#view{position:sticky;top:16px;display:grid;gap:12px}#profit{background:var(--sun);color:#2a0d11;padding:12px 14px;border-radius:8px}
+@media(max-width:760px){#make>div{grid-template-columns:minmax(0,1fr)}#view{position:static;order:-1}#poster{max-height:60vh}}
+</style>
+<header class="band" id="top"><div><h1>Shop Promo Kit</h1><p>Fill in one offer. Get a poster, captions and an order link.</p></div></header>
+<main>
+<section class="band" id="make"><div>
+<div id="form">
+<p class="wide soft" id="sample">This example shop is made up. Replace it with yours.</p>
+<label for="shop">Shop name<input id="shop" maxlength="40"></label>
+<label for="product">Product<input id="product" maxlength="60"></label>
+<label class="wide" for="detail">Why people will want it<input id="detail" maxlength="90"></label>
+<label for="price">Promo price (RM)<input id="price" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label for="usual">Usual price (RM)<input id="usual" type="number" min="0" step="0.01" inputmode="decimal"><small>Optional. Use a price you really charged.</small></label>
+<label for="cost">Your cost for one (RM)<input id="cost" type="number" min="0" step="0.01" inputmode="decimal"><small>Private. It never appears on the poster.</small></label>
+<label for="end">Last day<input id="end" type="date"></label>
+<label for="phone">WhatsApp number<input id="phone" type="tel" inputmode="tel" placeholder="01X-XXX XXXX"><small>Outside Malaysia, start with + and the country code.</small></label>
+<label for="how">Pickup or delivery<input id="how" maxlength="60"></label>
+<label for="lang">Language<select id="lang"><option value="en">English</option><option value="ms">Bahasa Melayu</option></select><small>Your own words stay as you typed them.</small></label>
+<label for="photo">Product photo<input id="photo" type="file" accept="image/*"></label>
+<div class="wide row"><button id="keep">Save this promo</button><button id="nophoto" hidden>Remove photo</button><span id="note" role="status"></span></div>
+</div>
+<div id="view">
+<canvas id="poster" role="img"></canvas>
+<div class="row"><label for="size">Shape<select id="size"><option value="post">Square post</option><option value="story">Tall story</option></select></label>
+<label for="theme">Colours<select id="theme"><option value="red">Red and yellow</option><option value="green">Leaf and cream</option><option value="blue">Blue and peach</option><option value="pink">Pink and plum</option></select></label></div>
+<div class="row"><button class="main" id="save">Save poster</button><span id="saved" role="status"></span></div>
+<p id="profit"></p>
+</div></div></section>
+<style>
+#words{background:var(--sun);color:#2a0d11}#words textarea{background:#fff;color:#2a0d11;min-height:250px;border-color:#2a0d11}#words button{background:#fff;color:#2a0d11;border-color:#2a0d11}#words :focus-visible{outline-color:#2a0d11}
+#caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-top:20px}#caps>div{display:grid;gap:10px;align-content:start}#caps p{font-size:14px}
+</style>
+<section class="band" id="words"><h2>Captions to copy</h2><div id="caps"></div></section>
+<style>
+#link{overflow-wrap:anywhere;margin-block:14px;font-size:17px}#order a{color:inherit}
+#list{list-style:none;padding:0;margin-block:16px 0!important}#list li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);padding-block:12px}#list span{flex:1 1 200px}
+.half{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px}
+</style>
+<section class="band" id="order"><div class="half">
+<div><h2>Order link</h2><p id="link"></p><div class="row"><button class="main" id="copylink">Copy link</button><span id="linknote" role="status"></span></div></div>
+<div><h2>Saved promos</h2><p class="soft">Kept only in this browser, without photos.</p><ul id="list"></ul><button id="undo" hidden>Undo delete</button></div>
+</div></section>
+</main>
+<script>
+{
+/*LOGIC*/
+const num=v=>String(v).trim()===''?null:Number(v);
+const rm=n=>'RM'+n.toLocaleString('en',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
+// Saving compared with the usual price, or null if there is no real discount
+function saving(s){const p=num(s.price),u=num(s.usual);return p===null||u===null||!(p>=0)||!(u>p)?null:{amount:Math.round((u-p)*100)/100,percent:Math.floor((u-p)/u*100+1e-9)}}
+function profit(s){const p=num(s.price),c=num(s.cost),u=num(s.usual);if(p===null||c===null||p<=0||c<0)return null;
+  const each=Math.round((p-c)*100)/100,before=u>p?Math.round((u-c)*100)/100:null;
+  return{each,percent:Math.round(each/p*100),before,times:before>0&&each>0?before/each:null}}
+// WhatsApp links need the full number with country code, digits only
+function phoneDigits(raw){const t=raw.trim();let d=t.replace(/\D/g,'');if(!t.startsWith('+')&&d.startsWith('00'))d=d.slice(2);else if(!t.startsWith('+')&&d.startsWith('0'))d='60'+d.slice(1);return d.length>=9&&d.length<=15?d:null}
+function day(iso,lang){if(!iso)return'';const[y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(lang==='ms'?'ms-MY':'en-GB',{day:'numeric',month:'long'})}
+function orderLink(s){const d=phoneDigits(s.phone);if(!d)return null;
+  const text=s.lang==='ms'?`Hai ${s.shop}, saya nak order ${s.product} (${rm(num(s.price)||0)}). Kuantiti: `:`Hi ${s.shop}, I'd like to order ${s.product} (${rm(num(s.price)||0)}). Quantity: `;
+  return`https://wa.me/${d}?text=${encodeURIComponent(text)}`}
+const tag=t=>'#'+t.normalize('NFKD').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
+function captions(s){
+  const ms=s.lang==='ms',p=num(s.price),v=saving(s),end=day(s.end,s.lang),link=orderLink(s),price=p===null?'':rm(p),j=a=>a.filter(Boolean).join('\n').replace(/^ $/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+  const deal=ms?`${price}${v?` sahaja (biasa ${rm(num(s.usual))})`:''}`:`${price}${v?` (usual price ${rm(num(s.usual))})`:''}`;
+  const tags=[s.product,s.shop].filter(x=>x.trim()).map(tag).filter(x=>x.length>1).join(' ');
+  return ms?{
+    post:j([`${s.product}, ${price}.`,s.detail,' ',v&&`Jimat ${rm(v.amount)} daripada harga biasa ${rm(num(s.usual))}.`,end&&`Promosi sampai ${end}.`,s.how,' ','Nak order? Mesej kami di WhatsApp.',' ',tags]),
+    chat:j([`Hai! ${s.shop} ada promosi ${s.product}.`,' ',s.detail,`Harga: ${deal}`,end&&`Tarikh akhir: ${end}`,s.how,' ',link?`Order di sini: ${link}`:'Balas mesej ini untuk order.']),
+    story:j([s.product,deal,end&&`Sampai ${end}`,'Mesej untuk order'])
+  }:{
+    post:j([`${s.product} for ${price}.`,s.detail,' ',v&&`Save ${rm(v.amount)} on the usual ${rm(num(s.usual))}.`,end&&`Available until ${end}.`,s.how,' ','Want one? Message us on WhatsApp to order.',' ',tags]),
+    chat:j([`Hi! ${s.shop} has a promo on ${s.product}.`,' ',s.detail,`Price: ${deal}`,end&&`Last day: ${end}`,s.how,' ',link?`Order here: ${link}`:'Reply to this message to order.']),
+    story:j([s.product,deal,end&&`Until ${end}`,'Message to order'])
+  }}
+/*END*/
+
+const $=i=>document.getElementById(i),KEY='promo-kit-1';
+const F=['shop','product','detail','price','usual','cost','end','phone','how','lang','size','theme'];
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const DEF={shop:'Dapur Mekar',product:'Kuih box, 12 pieces',detail:'Four kinds of kuih, made fresh every morning.',price:'15',usual:'18',cost:'9',end:plus(7),phone:'',how:'Pickup or local delivery',lang:'en',size:'post',theme:'red'};
+const THEMES={red:['#c81e36','#ffd23f','#fff','#2a0d11'],green:['#1f5c3a','#fbeecb','#fff','#14301f'],blue:['#17439b','#ffc9a3','#fff','#0d2047'],pink:['#ffb3cb','#5b1744','#3a0d2b','#fff']};
+let S={...DEF},edits={},saved=[],photo='',img=null,gone=null;
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,edits,saved}));return true}catch{return false}};
+const say=(i,t)=>{$(i).textContent=t;clearTimeout(say[i]);say[i]=setTimeout(()=>$(i).textContent='',5000)};
+
+/* Poster: drawn on a canvas so it can be saved as an image */
+function poster(){
+  const c=$('poster'),W=1080,H=S.size==='story'?1920:1080;c.width=W;c.height=H;
+  const g=c.getContext('2d'),[bg,pop,on,onpop]=THEMES[S.theme],ms=S.lang==='ms',M=72,top=Math.round(H*(S.size==='story'?.54:.5)),font=(n,w=800)=>`${w} ${n}px "Baloo 2",Figtree,sans-serif`;
+  g.textBaseline='alphabetic';g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // Wrap words, shrinking the type until the text fits
+  const fit=(t,w,lines,size,min,weight)=>{for(;;size-=3){g.font=font(size,weight);const out=[];let l='';
+    for(const x of t.trim().split(/\s+/)){if(l&&g.measureText(l+' '+x).width>w){out.push(l);l=x}else l=l?l+' '+x:x}out.push(l);
+    if(size<=min||(out.length<=lines&&out.every(o=>g.measureText(o).width<=w)))return{out:out.slice(0,lines),size}}};
+  const p=num(S.price),price=p===null?'':rm(p),v=saving(S);
+  g.save();g.beginPath();g.rect(0,0,W,top);g.clip();
+  if(img){const k=Math.max(W/img.width,top/img.height);g.drawImage(img,(W-img.width*k)/2,(top-img.height*k)/2,img.width*k,img.height*k)}
+  else{g.fillStyle=pop;g.fillRect(0,0,W,top);g.fillStyle=onpop;g.globalAlpha=.09;for(let i=0;i<24;i+=2){g.beginPath();g.moveTo(W/2,top);g.arc(W/2,top,2200,Math.PI*i/24-Math.PI,Math.PI*(i+1)/24-Math.PI);g.fill()}g.globalAlpha=1;
+    const f=fit(price,W-M*2,1,S.size==='story'?380:320,80);g.textAlign='center';g.fillStyle=onpop;g.font=font(f.size);g.fillText(price,W/2,top/2+f.size*.32)}
+  g.restore();
+  if(img&&price){const r=S.size==='story'?170:140,x=W-r-44,y=top-r*.55;g.fillStyle=pop;g.beginPath();for(let i=0;i<40;i++){const a=Math.PI*i/20,q=i%2?r:r*1.12;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill();const f=fit(price,r*1.65,1,r*.75,30);g.textAlign='center';g.fillStyle=onpop;g.font=font(f.size);g.fillText(price,x,y+f.size*.32)}
+  g.textAlign='left';g.fillStyle=on;
+  const room=img&&price?W-M*2-300:W-M*2,big=S.size==='story';let y=top+(big?95:68);
+  let f=fit(S.shop,room,1,big?50:40,20,600);g.font=font(f.size,600);g.fillText(f.out[0],M,y);
+  f=fit(S.product,W-M*2,2,big?122:88,40);y+=big?40:22;for(const l of f.out){y+=f.size*.98;g.font=font(f.size);g.fillText(l,M,y)}
+  f=fit(S.detail,W-M*2,2,big?48:36,24,600);y+=big?28:14;for(const l of f.out){y+=f.size*1.2;g.font=font(f.size,600);g.fillText(l,M,y)}
+  const fh=big?250:132;g.fillStyle=pop;g.fillRect(0,H-fh,W,fh);g.fillStyle=onpop;
+  const end=day(S.end,S.lang),l1=[v&&(ms?`Jimat ${rm(v.amount)}`:`Save ${rm(v.amount)}`),end&&(ms?`Sampai ${end}`:`Until ${end}`)].filter(Boolean).join('  ·  '),l2=phoneDigits(S.phone)?`WhatsApp ${S.phone.trim()}`:ms?'Mesej untuk order':'Message us to order';
+  f=fit(l1||S.shop,W-M*2,1,big?64:46,24);g.font=font(f.size);g.fillText(f.out[0],M,H-fh+(big?105:57));
+  f=fit(l2,W-M*2,1,big?52:38,22,600);g.font=font(f.size,600);g.fillText(f.out[0],M,H-fh+(big?185:106));
+  c.setAttribute('aria-label',`Poster: ${S.shop}, ${S.product}, ${price}. ${l1}. ${l2}.`);
+}
+const CAPS=[['post','Instagram or Facebook'],['chat','WhatsApp message'],['story','Status or story']];
+$('caps').innerHTML=CAPS.map(([k,n])=>`<div><h3>${n}</h3><textarea id="cap-${k}" aria-label="${n} caption"></textarea><p id="old-${k}"></p><div class="row"><button data-copy="${k}">Copy</button><button data-redo="${k}" hidden>Rewrite from details</button><span id="done-${k}" role="status"></span></div></div>`).join('');
+function drawCaps(){const c=captions(S);for(const[k]of CAPS){const e=k in edits,t=$('cap-'+k),v=e?edits[k]:c[k];if(t.value!==v)t.value=v;$('old-'+k).textContent=e?'You edited this one, so later changes to the offer are not added.':'';document.querySelector(`[data-redo=${k}]`).hidden=!e}}
+function draw(){
+  poster();drawCaps();
+  const L=orderLink(S);$('link').textContent=L||(S.phone.trim()?'Check the WhatsApp number. It looks too short or too long.':'Add your WhatsApp number to create a link that opens a ready-written order.');$('copylink').disabled=!L;
+  const q=profit(S),p=num(S.price),u=num(S.usual),late=S.end&&S.end<plus(0);
+  $('profit').textContent=(late?'The last day has already passed. ':'')+(u!==null&&p!==null&&u<=p?'The usual price is not higher than the promo price, so no saving is shown. ':'')+(!q?'Add your price and cost to see what you keep.':q.each<=0?(q.each<0?`You lose ${rm(-q.each)} on every sale at this price.`:'You make nothing on each sale at this price.'):`You keep ${rm(q.each)} per sale (${q.percent}%) before other costs.`+(q.times?` At the usual price you keep ${rm(q.before)}, so you need about ${q.times.toFixed(1)} times the sales to earn the same.`:''));
+  $('sample').hidden=S.shop!==DEF.shop;$('nophoto').hidden=!img;
+}
+function drawList(){
+  $('list').replaceChildren(...saved.map(x=>{const li=document.createElement('li'),s=document.createElement('span');s.textContent=`${x.S.product||'Untitled'}, ${rm(num(x.S.price)||0)}`;li.append(s);
+    for(const[t,fn]of[['Open',()=>{S={...DEF,...x.S};edits={...x.edits};fill();store();scrollTo(0,0)}],['Delete',()=>{gone=[saved.indexOf(x),x];saved=saved.filter(y=>y!==x);store();drawList()}]]){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',`${t} ${x.S.product}`);b.onclick=fn;li.append(b)}return li}));
+  if(!saved.length)$('list').innerHTML='<li>No saved promos yet.</li>';$('undo').hidden=!gone}
+function fill(){F.forEach(i=>$(i).value=S[i]);draw()}
+function setPhoto(url){photo=url;if(!url){img=null;return draw()}const m=new Image();m.onload=()=>{img=m;draw()};m.onerror=()=>say('note','That photo could not be opened. Try a JPG or PNG.');m.src=url}
+async function copy(t,at){try{await navigator.clipboard.writeText(t);say(at,'Copied')}catch{say(at,'Copy was blocked. Select the text instead.')}}
+F.forEach(i=>$(i).addEventListener('input',()=>{S[i]=$(i).value;store();draw()}));
+$('caps').addEventListener('input',e=>{edits[e.target.id.slice(4)]=e.target.value;store();drawCaps()});
+$('caps').addEventListener('click',e=>{const c=e.target.dataset.copy,r=e.target.dataset.redo;if(c)copy($('cap-'+c).value,'done-'+c);if(r){delete edits[r];store();drawCaps();$('cap-'+r).focus()}});
+$('copylink').onclick=()=>copy(orderLink(S),'linknote');
+$('keep').onclick=()=>{saved.unshift({S:{...S},edits:{...edits}});say('note',store()?'Saved':'This browser would not save it.');drawList()};
+$('undo').onclick=()=>{saved.splice(gone[0],0,gone[1]);gone=null;store();drawList()};
+$('nophoto').onclick=()=>setPhoto('');
+$('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),m=new Image();
+  m.onload=()=>{const k=Math.min(1,1600/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);setPhoto(c.toDataURL('image/jpeg',.88))};
+  m.onerror=()=>{URL.revokeObjectURL(u);say('note','That photo could not be opened. Try a JPG or PNG.')};m.src=u};
+let dl=null;const inClaude=!!window.claude?.use;if(inClaude)window.claude.use('downloads').then(d=>dl=d).catch(()=>{});
+$('save').onclick=()=>$('poster').toBlob(async b=>{
+  const name=(tag(S.product).slice(1)||'promo')+'-'+S.size+'.png';
+  if(inClaude){if(!dl)return say('saved','Saving is not available here. Right-click or hold the poster to save it.');try{await dl.save({filename:name,data:b});say('saved','Poster saved')}catch{say('saved','The poster was not saved.')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);say('saved','Poster downloaded');
+},'image/png');
+function start(k){let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch{}o={...o,...(k||{})};S={...DEF,...o.S};edits=o.edits||{};saved=Array.isArray(o.saved)?o.saved:[];fill();drawList();if(k?.photo)setPhoto(k.photo);
+  Promise.all([document.fonts.load('800 80px "Baloo 2"'),document.fonts.load('600 40px "Baloo 2"')]).then(poster).catch(()=>{})}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,edits,saved,photo}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
